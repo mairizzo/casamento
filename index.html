@@ -4,191 +4,184 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Lista de Presentes - João e Maisa</title>
-    <link rel="stylesheet" href="style.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700;800;900&family=Great+Vibes&family=Cormorant+Garamond:wght@300;400;500;600;700&family=Italiana&family=Allura&family=Tangerine:wght@400;700&family=Alice&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-    <!-- Fonte Citadel Script local -->
+    <link rel="stylesheet" href="glass.css">
+    <link rel="stylesheet" href="style.css">
     <style>
         @font-face {
             font-family: 'Citadel Script';
             src: url('citadel-script-std.otf') format('opentype');
             font-weight: normal;
             font-style: normal;
+            font-display: swap;
         }
     </style>
 </head>
 <body>
-    <!-- Header / Hero Section -->
-    <header class="hero">
-        <div class="hero-content">
-            <div class="couple-names-container">
-                <div class="decorative-line left"></div>
-                <h1 class="couple-names">
-                    <span class="name">João</span>
-                    <span class="amp">&</span>
-                    <span class="name">Maisa</span>
-                </h1>
-                <div class="decorative-line right"></div>
-            </div>
-            <p class="wedding-date">Construindo nosso lar juntos</p>
-            
-            <div class="welcome-message">
-                <h2>Preparamos esta lista com muito carinho para quem quiser e puder nos ajudar na construção do nosso novo lar e dessa nova etapa da nossa vida juntos.<br>Selecionamos itens de diferentes valores e, para facilitar, deixamos também o link de cada produto para vocês. Mas não se sintam, de forma alguma, obrigados a escolher um presente da lista.<br>Caso prefiram comprar outra coisa ou nos presentear através de Pix, deixaremos nossas respectivas chaves abaixo.<br>Independentemente da forma, saibam que receberemos tudo com muito carinho e gratidão. Ter vocês conosco celebrando esse momento já é, para nós, um presente enorme! </h2>
-                
-                <!-- Botões PIX -->
-                <div class="pix-container">
-                    <button class="pix-button pix-maisa" onclick="copyPixKey('31996997590', 'Maisa')">
-                        <i class="fas fa-money-bill-transfer"></i>
-                        <div class="pix-content">
-                            <span class="pix-label">Chave PIX Maisa</span>
-                            <span class="pix-key">31996997590</span>
-                        </div>
-                        <i class="fas fa-copy pix-copy-icon"></i>
-                    </button>
-                    
-                    <button class="pix-button pix-joao" onclick="copyPixKey('14604110646', 'João')">
-                        <i class="fas fa-money-bill-transfer"></i>
-                        <div class="pix-content">
-                            <span class="pix-label">Chave PIX João</span>
-                            <span class="pix-key">14604110646</span>
-                        </div>
-                        <i class="fas fa-copy pix-copy-icon"></i>
-                    </button>
-                </div>
-            </div>
+    <!-- Filtro SVG usado pela refração do Liquid Glass -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="lg-refraction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="7" result="noise"/>
+            <feGaussianBlur in="noise" stdDeviation="3" result="map"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+    <!-- Barra superior -->
+    <nav class="topbar glass glass--refract" data-glass-scroll aria-label="Navegação principal">
+        <a href="#inicio" class="topbar-brand" aria-label="Início">
+            <span class="monogram">J<span>&amp;</span>M</span>
+        </a>
+        <div class="topbar-links">
+            <a href="#presentes" class="topbar-link glass glass--clear glass-interactive"><i class="fas fa-gift"></i><span>Presentes</span></a>
+            <a href="#pix" class="topbar-link glass glass--clear glass-interactive"><i class="fas fa-bolt"></i><span>PIX</span></a>
+            <a href="#contato" class="topbar-link glass glass--clear glass-interactive"><i class="fas fa-phone"></i><span>Contato</span></a>
         </div>
+    </nav>
+
+    <!-- Hero -->
+    <header class="hero" id="inicio">
+        <p class="hero-eyebrow">Lista de presentes</p>
+        <h1 class="couple-names">
+            <span class="name">João</span>
+            <span class="amp">&amp;</span>
+            <span class="name">Maisa</span>
+        </h1>
+        <p class="hero-tagline">Construindo nosso lar juntos</p>
+
+        <div class="welcome-card">
+            <p>Preparamos esta lista com muito carinho para quem quiser e puder nos ajudar na construção do nosso novo lar e dessa nova etapa da nossa vida juntos.</p>
+            <p>Selecionamos itens de diferentes valores e, para facilitar, deixamos também o link de cada produto para vocês. Mas não se sintam, de forma alguma, obrigados a escolher um presente da lista.</p>
+            <p>Caso prefiram comprar outra coisa ou nos presentear através de Pix, deixaremos nossas respectivas chaves abaixo.</p>
+            <p class="welcome-closing">Independentemente da forma, saibam que receberemos tudo com muito carinho e gratidão. Ter vocês conosco celebrando esse momento já é, para nós, um presente enorme!</p>
+        </div>
+
+        <!-- Botões PIX -->
+        <div class="pix-container" id="pix">
+            <button class="pix-button glass glass--tint glass--refract glass-interactive" onclick="copyPixKey('31996997590', 'Maisa')">
+                <span class="pix-icon"><i class="fas fa-bolt"></i></span>
+                <span class="pix-content">
+                    <span class="pix-label">Chave PIX Maisa</span>
+                    <span class="pix-key">31996997590</span>
+                </span>
+                <i class="fas fa-copy pix-copy-icon"></i>
+            </button>
+
+            <button class="pix-button glass glass--gold glass--refract glass-interactive" onclick="copyPixKey('14604110646', 'João')">
+                <span class="pix-icon"><i class="fas fa-bolt"></i></span>
+                <span class="pix-content">
+                    <span class="pix-label">Chave PIX João</span>
+                    <span class="pix-key">14604110646</span>
+                </span>
+                <i class="fas fa-copy pix-copy-icon"></i>
+            </button>
+        </div>
+
+        <a href="#presentes" class="scroll-cue" aria-label="Ver a lista">
+            <span>Ver a lista</span>
+            <i class="fas fa-chevron-down"></i>
+        </a>
     </header>
 
-    <!-- Main Content -->
-    <main class="main-content">
+    <!-- Lista -->
+    <main class="main-content" id="presentes">
         <div class="container">
-            <div class="content-wrapper">
-                <!-- Products Grid -->
-                <section class="products-section">
-                    <div class="products-header">
-                        <h3 class="section-title">Nossa Lista de Presentes</h3>
+            <div class="products-header">
+                <h2 class="section-title">Nossa Lista de Presentes</h2>
+                <p class="section-subtitle">Toque em <strong>Presentear</strong> para ver como enviar, ou abra o produto direto na loja.</p>
+            </div>
+
+            <!-- Barra de filtros -->
+            <div class="filter-bar glass glass--refract" role="radiogroup" aria-label="Filtrar por preço">
+                <div class="filter-options" id="priceFilters">
+                    <div class="filter-option">
+                        <input type="radio" name="priceFilter" id="filterAll" value="all" checked>
+                        <label for="filterAll">Todos</label>
                     </div>
-                    
-                    <div class="products-grid" id="productsGrid">
-                        <!-- Products will be loaded dynamically from links.txt -->
+                    <div class="filter-option">
+                        <input type="radio" name="priceFilter" id="filter0-100" value="0-100">
+                        <label for="filter0-100">Até R$ 100</label>
                     </div>
-                    
-                    <div class="products-empty" id="noProductsMessage">
-                        <i class="fas fa-gift"></i>
-                        <p>Nenhum produto encontrado nesta faixa de preço.</p>
-                        <button class="btn-clear-filter" id="clearFilterBtn">Limpar filtro</button>
+                    <div class="filter-option">
+                        <input type="radio" name="priceFilter" id="filter101-300" value="101-300">
+                        <label for="filter101-300">R$ 101–300</label>
                     </div>
-                </section>
-                
-                <!-- Price Filter Sidebar -->
-                <aside class="filter-sidebar">
-                    <div class="filter-header">
-                        <h4><i class="fas fa-filter"></i> Filtrar por Preço</h4>
-                        <p class="filter-info">Escolha apenas uma faixa de preço</p>
+                    <div class="filter-option">
+                        <input type="radio" name="priceFilter" id="filter301-500" value="301-500">
+                        <label for="filter301-500">R$ 301–500</label>
                     </div>
-                    
-                    <div class="filter-options" id="priceFilters">
-                        <div class="filter-option">
-                            <input type="radio" name="priceFilter" id="filterAll" value="all" checked>
-                            <label for="filterAll">Todos os preços</label>
-                        </div>
-                        <div class="filter-option">
-                            <input type="radio" name="priceFilter" id="filter0-100" value="0-100">
-                            <label for="filter0-100">Até R$ 100</label>
-                        </div>
-                        <div class="filter-option">
-                            <input type="radio" name="priceFilter" id="filter101-300" value="101-300">
-                            <label for="filter101-300">R$ 101 - R$ 300</label>
-                        </div>
-                        <div class="filter-option">
-                            <input type="radio" name="priceFilter" id="filter301-500" value="301-500">
-                            <label for="filter301-500">R$ 301 - R$ 500</label>
-                        </div>
-                        <div class="filter-option">
-                            <input type="radio" name="priceFilter" id="filter501-1000" value="501-1000">
-                            <label for="filter501-1000">R$ 501 - R$ 1.000</label>
-                        </div>
-                        <div class="filter-option">
-                            <input type="radio" name="priceFilter" id="filter1001-2000" value="1001-2000">
-                            <label for="filter1001-2000">Acima de R$ 1.000</label>
-                        </div>
+                    <div class="filter-option">
+                        <input type="radio" name="priceFilter" id="filter501-1000" value="501-1000">
+                        <label for="filter501-1000">R$ 501–1.000</label>
                     </div>
-                    
-                    <div class="filter-stats">
-                        <div class="stat-item">
-                            <span class="stat-label">Total de itens:</span>
-                            <span class="stat-value" id="totalItems">0</span>
-                        </div>
-                        <div class="stat-item">
-                            <span class="stat-label">Filtrados:</span>
-                            <span class="stat-value" id="filteredItems">0</span>
-                        </div>
+                    <div class="filter-option">
+                        <input type="radio" name="priceFilter" id="filter1001-2000" value="1001-2000">
+                        <label for="filter1001-2000">+ R$ 1.000</label>
                     </div>
-                </aside>
+                </div>
+                <div class="filter-stats" aria-live="polite">
+                    <strong id="filteredItems">0</strong><span> de </span><span id="totalItems">0</span><span> itens</span>
+                </div>
+            </div>
+
+            <div class="products-grid" id="productsGrid">
+                <!-- Produtos carregados de links.txt -->
+            </div>
+
+            <div class="products-empty" id="noProductsMessage">
+                <i class="fas fa-gift"></i>
+                <p>Nenhum produto encontrado nesta faixa de preço.</p>
+                <button class="btn-clear-filter glass glass--tint glass-interactive" id="clearFilterBtn">Limpar filtro</button>
             </div>
         </div>
     </main>
 
-    <!-- Voltage Warning Modal -->
+    <!-- Modal de aviso -->
     <div class="modal-overlay" id="voltageModal">
-        <div class="modal">
-            <div class="modal-header">
-                <h3><i class="fas fa-exclamation-triangle"></i> Atenção Importante</h3>
-                <button class="modal-close" id="closeModal">&times;</button>
-            </div>
-            <div class="modal-body">
-                <div class="warning-icon">
-                    <i class="fas fa-gift"></i>
-                </div>
-                <p class="warning-text">
-                    <strong>Antes de prosseguir, verifique os detalhes do presente!</strong>
-                </p>
-                <p class="modal-info" id="modalInfoText">
-                    Se o presente escolhido for um equipamento eletrônico ou eletrodoméstico, 
-                    <strong>certifique-se de que a voltagem é 110V</strong>!<br><br>
-                    Nossa residência funciona com voltagem 110V.
-                </p>
-            </div>
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+            <button class="modal-close glass glass-interactive" id="closeModal" aria-label="Fechar"><i class="fas fa-xmark"></i></button>
+            <div class="warning-icon"><i class="fas fa-gift"></i></div>
+            <h3 id="modalTitle">Antes de prosseguir</h3>
+            <p class="warning-text">Verifique os detalhes do presente!</p>
+            <p class="modal-info" id="modalInfoText">
+                Se o presente escolhido for um equipamento eletrônico ou eletrodoméstico,
+                <strong>certifique-se de que a voltagem é 110V</strong>. Nossa residência funciona com voltagem 110V.
+            </p>
             <div class="modal-footer">
-                <button class="btn btn-secondary" id="cancelBtn">Cancelar</button>
-                <button class="btn btn-primary" id="understandBtn">Entendido, Prosseguir</button>
+                <button class="btn btn-secondary glass glass-interactive" id="cancelBtn">Cancelar</button>
+                <button class="btn btn-primary glass glass--tint glass-interactive" id="understandBtn">Entendido, prosseguir</button>
             </div>
         </div>
     </div>
 
-    <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <h4>João & Maisa</h4>
-                    <p>Construindo nosso lar com amor</p>
-                </div>
-                <div class="footer-contact">
-                    <h5>Dúvidas?</h5>
-                    <p>Entre em contato com os noivos:</p>
-                    <div class="contact-info">
-                        <div class="contact-item">
-                            <i class="fas fa-phone"></i>
-                            <span>João: (31) 98675-0249</span>
-                        </div>
-                        <div class="contact-item">
-                            <i class="fas fa-phone"></i>
-                            <span>Maisa: (31) 99699-7590</span>
-                        </div>
-                    </div>
-                </div>
+    <!-- Rodapé -->
+    <footer class="footer" id="contato">
+        <div class="footer-bar glass glass--refract">
+            <div class="footer-brand">
+                <span class="footer-names">João &amp; Maisa</span>
+                <p>Construindo nosso lar com amor</p>
             </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 Lista de Presentes - João e Maisa. Todos os direitos reservados.</p>
+            <div class="footer-contact">
+                <p class="footer-contact-title">Dúvidas? Fale com os noivos</p>
+                <div class="contact-info">
+                    <a class="contact-item glass glass--clear glass-interactive" href="tel:+5531986750249">
+                        <i class="fas fa-phone"></i><span>João · (31) 98675-0249</span>
+                    </a>
+                    <a class="contact-item glass glass--clear glass-interactive" href="tel:+5531996997590">
+                        <i class="fas fa-phone"></i><span>Maisa · (31) 99699-7590</span>
+                    </a>
+                </div>
             </div>
         </div>
+        <p class="footer-bottom">&copy; 2026 Lista de Presentes · João e Maisa</p>
     </footer>
 
-    <!-- JavaScript -->
+    <script src="glass.js"></script>
     <script src="script.js"></script>
 </body>
 </html>

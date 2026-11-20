@@ -4,24 +4,30 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Finalizar Presente - João e Maisa</title>
+    <link rel="stylesheet" href="glass.css">
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="checkout.css">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <filter id="lg-refraction" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.011 0.016" numOctaves="2" seed="7" result="noise"/>
+            <feGaussianBlur in="noise" stdDeviation="3" result="map"/>
+            <feDisplacementMap in="SourceGraphic" in2="map" scale="24" xChannelSelector="R" yChannelSelector="G"/>
+        </filter>
+    </svg>
+    <div class="aurora" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
     <!-- Header -->
-    <header class="checkout-header">
-        <div class="container">
-            <div class="header-content">
-                <a href="index.html" class="back-link">
-                    <i class="fas fa-arrow-left"></i> Voltar para lista
-                </a>
-                <h1 class="couple-names">João <span class="couple-names">&</span> Maisa</h1>
-            </div>
-        </div>
+    <header class="checkout-header topbar glass glass--refract" data-glass-scroll>
+        <a href="index.html" class="back-link glass glass--clear glass-interactive">
+            <i class="fas fa-arrow-left"></i> <span>Voltar para lista</span>
+        </a>
+        <span class="monogram">J<span>&amp;</span>M</span>
     </header>
 
     <!-- Main Content -->
@@ -81,7 +87,7 @@
                                             <span class="info-label">Chave PIX (CPF):</span>
                                             <div class="info-value">
                                                 <span id="pixKey">123.456.789-00</span>
-                                                <button class="btn-copy" id="copyPixBtn">
+                                                <button class="btn-copy glass glass--tint glass-interactive" id="copyPixBtn">
                                                     <i class="fas fa-copy"></i> Copiar
                                                 </button>
                                             </div>
@@ -154,12 +160,12 @@
                                         </div>
                                         
                                         <div class="external-actions">
-                                            <a href="#" target="_blank" class="btn-external" id="externalLinkBtn">
+                                            <a href="#" target="_blank" class="btn-external glass glass--tint glass--refract glass-interactive" id="externalLinkBtn">
                                                 <i class="fas fa-shopping-cart"></i>
                                                 <span>Comprar Agora no Site</span>
                                             </a>
                                             
-                                            <button class="btn-copy" id="copyLinkBtn">
+                                            <button class="btn-copy glass glass-interactive" id="copyLinkBtn">
                                                 <i class="fas fa-copy"></i> Copiar Link
                                             </button>
                                         </div>
@@ -197,13 +203,13 @@
                             <p>Escolha para qual número prefere enviar a confirmação:</p>
                             
                             <div class="whatsapp-buttons">
-                                <button class="btn-whatsapp whatsapp-joao" id="whatsappJoaoBtn">
+                                <button class="btn-whatsapp whatsapp-joao glass glass--green glass--refract glass-interactive" id="whatsappJoaoBtn">
                                     <i class="fab fa-whatsapp"></i>
                                     <span>Avisar João</span>
                                     <small>(31) 98675-0249</small>
                                 </button>
                                 
-                                <button class="btn-whatsapp whatsapp-maisa" id="whatsappMaisaBtn">
+                                <button class="btn-whatsapp whatsapp-maisa glass glass--green glass--refract glass-interactive" id="whatsappMaisaBtn">
                                     <i class="fab fa-whatsapp"></i>
                                     <span>Avisar Maisa</span>
                                     <small>(31) 99699-7590</small>
@@ -218,36 +224,29 @@
     </main>
 
     <!-- Footer -->
-    <footer class="footer">
-        <div class="container">
-            <div class="footer-content">
-                <div class="footer-brand">
-                    <h4>João & Maisa</h4>
-                    <p>Construindo nosso lar com amor</p>
-                </div>
-                <div class="footer-contact">
-                    <h5>Dúvidas?</h5>
-                    <p>Entre em contato com os noivos:</p>
-                    <div class="contact-info">
-                        <div class="contact-item">
-                            <i class="fas fa-phone"></i>
-                            <span>João: (31) 98675-0249</span>
-                        </div>
-                        <div class="contact-item">
-                            <i class="fas fa-phone"></i>
-                            <span>Maisa: (31) 99699-7590</span>
-                        </div>
-                    </div>
-                </div>
+    <footer class="footer" id="contato">
+        <div class="footer-bar glass glass--refract">
+            <div class="footer-brand">
+                <span class="footer-names">João &amp; Maisa</span>
+                <p>Construindo nosso lar com amor</p>
             </div>
-            <div class="footer-bottom">
-                <p>&copy; 2026 Lista de Presentes - João e Maisa. Todos os direitos reservados.</p>
+            <div class="footer-contact">
+                <p class="footer-contact-title">Dúvidas? Fale com os noivos</p>
+                <div class="contact-info">
+                    <a class="contact-item glass glass--clear glass-interactive" href="tel:+5531986750249">
+                        <i class="fas fa-phone"></i><span>João · (31) 98675-0249</span>
+                    </a>
+                    <a class="contact-item glass glass--clear glass-interactive" href="tel:+5531996997590">
+                        <i class="fas fa-phone"></i><span>Maisa · (31) 99699-7590</span>
+                    </a>
+                </div>
             </div>
         </div>
+        <p class="footer-bottom">&copy; 2026 Lista de Presentes · João e Maisa</p>
     </footer>
 
     <!-- Copy Confirmation Toast -->
-    <div class="toast" id="copyToast">
+    <div class="toast glass glass--dark" id="copyToast">
         <div class="toast-content">
             <i class="fas fa-check-circle"></i>
             <span>Chave PIX copiada para a área de transferência!</span>
@@ -255,6 +254,7 @@
     </div>
 
     <!-- JavaScript -->
+    <script src="glass.js"></script>
     <script src="checkout.js"></script>
 </body>
 </html>

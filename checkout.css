@@ -798,3 +798,103 @@
         bottom: 16px;
     }
 }
+
+
+/* ==========================================================
+   Redesign Liquid Glass (barras e botões)
+   ========================================================== */
+body { font-family: var(--font-body, 'Manrope', sans-serif); }
+
+/* checkout.css usa "background:" e "box-shadow:" próprios; aqui o vidro volta a valer */
+.checkout-header.glass,
+.back-link.glass,
+.btn-copy.glass,
+.btn-external.glass,
+.btn-whatsapp.glass,
+.toast.glass {
+    background: var(--lg-tint);
+    color: var(--lg-text);
+    box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.45),
+        inset 0 -14px 22px -16px rgba(255, 255, 255, 0.55),
+        var(--lg-shadow);
+}
+
+.checkout-header.glass {
+    padding: 0 22px 0 8px;
+}
+
+.checkout-main { padding-top: calc(var(--topbar-h, 64px) + 48px); }
+
+.back-link.glass {
+    background-image: none;
+    opacity: 1;
+    height: 46px;
+    padding: 0 18px;
+    font-size: 0.92rem;
+}
+.back-link.glass:hover { transform: translateX(-3px) scale(1.02); }
+.back-link.glass i { color: var(--primary-dark); }
+
+.product-summary,
+.checkout-options,
+.confirmation-section {
+    background: var(--paper, #FFFDFA);
+    border-radius: 28px;
+    box-shadow: var(--shadow-md), 0 0 0 1px rgba(30, 43, 69, 0.05);
+}
+
+.summary-header h2,
+.options-header h2,
+.confirmation-message h3 {
+    font-family: var(--font-serif, 'Cormorant Garamond', serif);
+    font-weight: 600;
+}
+
+.btn-copy.glass,
+.btn-external.glass {
+    background-image: none;
+    border: 0;
+    border-radius: var(--radius-full);
+}
+.btn-copy.glass:not(.glass--tint) { color: var(--primary-darker); --lg-tint: rgba(226, 236, 248, 0.6); }
+
+.btn-whatsapp.glass {
+    background-image: none;
+    border-radius: 26px;
+}
+.btn-whatsapp.glass::before {
+    width: auto; height: auto;
+    top: 0; left: 0;
+    transform: none;
+    background:
+        radial-gradient(180px circle at var(--lg-x, 28%) var(--lg-y, -20%), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%);
+    border-radius: inherit;
+    transition: opacity 0.35s ease;
+}
+.btn-whatsapp.glass:hover::before { width: auto; height: auto; }
+.btn-whatsapp.glass:hover { --lg-shadow: 0 18px 40px -12px rgba(18, 120, 70, 0.45); }
+.btn-external.glass:hover { --lg-shadow: 0 18px 40px -12px rgba(50, 77, 115, 0.45); color: #fff; }
+
+.toast.glass {
+    background-image: none;
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: 28px;
+    border-radius: var(--radius-full);
+    padding: 14px 22px;
+    transform: translate(-50%, 140%);
+    transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+}
+.toast.glass.show { transform: translate(-50%, 0); }
+.toast.glass .toast-content i { color: #7EE2B0; }
+
+@media (max-width: 760px) {
+    .checkout-header.glass { padding: 0 18px 0 6px; }
+    .back-link.glass span { display: none; }
+    .back-link.glass { width: 44px; padding: 0; justify-content: center; }
+}

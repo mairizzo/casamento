@@ -1,574 +1,439 @@
-// Dados globais
+// ==========================================================
+// Lista de Presentes · João & Maisa
+// ==========================================================
+
+const PLACEHOLDER_IMAGE = 'imagens/placeholder.jpg'; // checkout.js reconhece este valor
+
 let allProducts = [];
 let filteredProducts = [];
 let currentProduct = null;
 let selectedPriceRange = 'all';
 
-// Mapeamento de imagens da pasta imagens_unidas (carregado do arquivo imagens_links.json)
-let imageLinksMap = {};
-
-// Lista de produtos já comprados
+let imageLinksMap = {};      // nome do arquivo -> URL do produto
+let imageByUrl = new Map();  // URL do produto -> nome do arquivo (índice reverso)
 let produtosComprados = {};
 
-// Carrega o mapeamento de imagens do arquivo imagens_links.json
-async function loadImageLinks() {
+// ---------- Utilidades ----------
+
+async function fetchJSON(path, fallback) {
     try {
-        const response = await fetch('imagens_links.json');
-        imageLinksMap = await response.json();
-        console.log('Mapeamento de imagens carregado com sucesso:', Object.keys(imageLinksMap).length, 'imagens');
+        const response = await fetch(path, { cache: 'no-cache' });
+        if (!response.ok) throw new Error(response.status);
+        return await response.json();
     } catch (error) {
-        console.error('Erro ao carregar mapeamento de imagens:', error);
-        // Fallback: cria um mapeamento vazio
-        imageLinksMap = {};
+        console.warn(`Não foi possível carregar ${path}:`, error);
+        return fallback;
     }
 }
 
-// Carrega a lista de produtos comprados
-async function loadProdutosComprados() {
-    try {
-        const response = await fetch('produtos_comprados.json');
-        produtosComprados = await response.json();
-        console.log('✅ Produtos comprados carregados:', produtosComprados);
-        console.log('Total de produtos comprados:', Object.keys(produtosComprados).length);
-    } catch (error) {
-        console.error('❌ Erro ao carregar produtos comprados:', error);
-        produtosComprados = {};
-    }
+function escapeHTML(str) {
+    return String(str).replace(/[&<>"']/g, c => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+    })[c]);
 }
 
-// Função para normalizar nomes de arquivos (remover acentos e caracteres especiais)
+// Remove acentos e caracteres especiais (os arquivos em imagens_unidas estão assim)
 function normalizeFileName(filename) {
     return filename
-        .normalize('NFD') // Decompor caracteres acentuados
-        .replace(/[\u0300-\u036f]/g, '') // Remover diacríticos
-        .replace(/[^a-zA-Z0-9\s.\-()]/g, ' ') // Remover caracteres especiais, manter espaço, ponto, hífen
-        .replace(/\s+/g, ' ') // Remover múltiplos espaços
+        .normalize('NFD')
+        .replace(/[̀-ͯ]/g, '')
+        .replace(/[^a-zA-Z0-9\s.\-()]/g, ' ')
+        .replace(/\s+/g, ' ')
         .trim();
 }
 
-// Função para obter nome de arquivo normalizado de um caminho
-function getNormalizedImagePath(imagePath) {
-    // Extrai o nome do arquivo do caminho
-    const fileName = imagePath.split('/').pop();
-    // Normaliza o nome do arquivo
-    const normalizedName = normalizeFileName(fileName);
-    // Retorna o caminho com nome normalizado
-    return `imagens_unidas/${normalizedName}`;
+function imagePath(imageName) {
+    return `imagens_unidas/${normalizeFileName(imageName)}`;
 }
 
-// Função para encontrar a imagem correta para uma URL
+// ---------- Imagens ----------
+
+const SPECIAL_IMAGE_MAPPINGS = [
+    ['brastemp.com.br/maquina-de-lavar-brastemp-16kg-cinza-platinum-bwf16a9', 'Máquina de Lavar Brastemp 16Kg Cinza Platinum com Ciclo Tira Manchas Advanced e Smart Sensor - BWF16A9.webp'],
+    ['aparelho-de-jantar-bio-campestre-floral', 'Aparelho de Jantar Bio Campestre Floral.webp'],
+    ['sala-de-jantar/aparelho', 'Aparelho de Jantar Bio Campestre Floral.webp']
+];
+
 function findImageForUrl(url) {
-    // Normaliza a URL para buscar correspondência
-    const normalizedUrl = url.toLowerCase();
-    
-    // Tenta encontrar correspondência direta no mapeamento
-    for (const [imageName, imageUrl] of Object.entries(imageLinksMap)) {
-        if (imageUrl === url) {
-            // Encontrou correspondência exata - retorna o caminho da imagem
-            // Usa nome de arquivo normalizado (sem acentos)
-            const normalizedImageName = normalizeFileName(imageName);
-            return `imagens_unidas/${normalizedImageName}`;
-        }
+    // 1. Correspondência exata (O(1))
+    const exact = imageByUrl.get(url);
+    if (exact) return imagePath(exact);
+
+    const lowerUrl = url.toLowerCase();
+
+    // 2. Mapeamentos especiais
+    for (const [pattern, imageName] of SPECIAL_IMAGE_MAPPINGS) {
+        if (lowerUrl.includes(pattern)) return imagePath(imageName);
     }
-    
-    // Mapeamento especial para URLs que apontam para o mesmo produto mas têm URLs diferentes
-    const specialMappings = {
-        // Máquina de lavar Brastemp - mapeia URLs diferentes para a mesma imagem
-        'https://www.brastemp.com.br/maquina-de-lavar-brastemp-16kg-cinza-platinum-bwf16a9/': 'Máquina de Lavar Brastemp 16Kg Cinza Platinum com Ciclo Tira Manchas Advanced e Smart Sensor - BWF16A9.webp',
-        'www.brastemp.com.br/maquina-de-lavar-brastemp-16kg-cinza-platinum-bwf16a9': 'Máquina de Lavar Brastemp 16Kg Cinza Platinum com Ciclo Tira Manchas Advanced e Smart Sensor - BWF16A9.webp',
-        'brastemp.com.br/maquina-de-lavar-brastemp-16kg-cinza-platinum-bwf16a9': 'Máquina de Lavar Brastemp 16Kg Cinza Platinum com Ciclo Tira Manchas Advanced e Smart Sensor - BWF16A9.webp',
-        // Aparelho de jantar - URL contém "sala-de-jantar" mas produto é aparelho de jantar
-        'aparelho-de-jantar-bio-campestre-floral': 'Aparelho de Jantar Bio Campestre Floral.webp',
-        'sala-de-jantar/aparelho': 'Aparelho de Jantar Bio Campestre Floral.webp'
-    };
-    
-    // Verifica mapeamentos especiais
-    for (const [pattern, imageName] of Object.entries(specialMappings)) {
-        if (normalizedUrl.includes(pattern.toLowerCase())) {
-            // Usa nome de arquivo normalizado (sem acentos)
-            const normalizedImageName = normalizeFileName(imageName);
-            return `imagens_unidas/${normalizedImageName}`;
-        }
-    }
-    
-    // Se não encontrou correspondência exata, tenta encontrar por palavras-chave
-    const urlParts = normalizedUrl.split('/');
-    const lastPart = urlParts[urlParts.length - 1];
-    
-    // Extrai palavras-chave da URL
-    const keywords = lastPart
-        .replace(/[^a-z0-9\s]/g, ' ')
-        .split(/\s+/)
-        .filter(word => word.length > 3);
-    
+
+    // 3. Palavras-chave do caminho da URL
+    let path = lowerUrl;
+    try { path = new URL(url).pathname.toLowerCase(); } catch (_) { /* usa a URL inteira */ }
+    const keywords = path.replace(/[^a-z0-9]+/g, ' ').split(' ').filter(w => w.length > 3);
+
     let bestMatch = null;
     let bestScore = 0;
-    
-    // Procura pela melhor correspondência nos nomes das imagens
     for (const imageName of Object.keys(imageLinksMap)) {
-        // Normaliza o nome da imagem para comparação (remove acentos)
-        const normalizedImageName = normalizeFileName(imageName).toLowerCase();
+        const candidate = normalizeFileName(imageName).toLowerCase();
         let score = 0;
-        
-        // Verifica cada palavra-chave
         for (const keyword of keywords) {
-            if (normalizedImageName.includes(keyword)) {
-                score += keyword.length; // Pontua baseada no tamanho da palavra
-            }
+            if (candidate.includes(keyword)) score += keyword.length;
         }
-        
         if (score > bestScore) {
             bestScore = score;
             bestMatch = imageName;
         }
     }
-    
-    // Se encontrou uma correspondência razoável, usa-a
-    if (bestScore > 5 && bestMatch) {
-        // Usa nome de arquivo normalizado (sem acentos)
-        const normalizedImageName = normalizeFileName(bestMatch);
-        return `imagens_unidas/${normalizedImageName}`;
-    }
-    
-    // Fallback: placeholder
-    return 'imagens/placeholder.jpg';
+
+    return bestScore > 5 && bestMatch ? imagePath(bestMatch) : PLACEHOLDER_IMAGE;
 }
 
-// NOVA FUNÇÃO: Encontra a imagem usando o mapeamento carregado
-function findBestImageMatch(url) {
-    // Primeiro tenta usar o sistema de mapeamento
-    if (Object.keys(imageLinksMap).length > 0) {
-        return findImageForUrl(url);
-    }
-    
-    // Fallback para sistema antigo (usado apenas se não houver mapeamento)
-    const keywords = extractProductName(url).toLowerCase().split('-').filter(w => w.length > 2);
-    
-    let bestMatch = 'imagens/placeholder.jpg';
-    let maxMatches = 0;
-    
-    // Lista de imagens da pasta imagens_unidas (fallback)
-    const fallbackImages = [
-        'imagens_unidas/Fogão Brastemp 4 Bocas Preto Com Mesa De Vidro E Dupla Chama BIVOLT.webp',
-        'imagens_unidas/Microondas Panasonic Dupla Refeição 34L Black Glass - NN-ST66NBRU.webp',
-        'imagens_unidas/Lava-louça Electrolux 8 Serviços Lava E Seca 50 Min (lp08e) Preto.webp',
-        'imagens_unidas/Máquina de Lavar Brastemp 16Kg Cinza Platinum com Ciclo Tira Manchas Advanced e Smart Sensor - BWF16A9.webp',
-        'imagens_unidas/Depurador De Ar Electrolux 60cm Preto Alto Poder De Sucção, Preto.webp',
-        'imagens_unidas/Purificador Electrolux Água Fria Natural Gelada Preto Pe15p.webp',
-        'imagens_unidas/Fritadeira Air Fryer Oven Mondial Afon-12l-fg 12l Digital 20 Preto.webp',
-        'imagens_unidas/Multiprocessador Britânia 5 Em 1 Bmp2000 1300w Cor Prateado.webp',
-        'imagens_unidas/Batedeira Britânia Diamante Inox Turbo Duo 4,3l 550w Preto.webp',
-        'imagens_unidas/Mixer Master Mix 5 Em 1 Elgin 1.000w 110v 5 Funções Prateado.webp'
-    ];
-    
-    for (const imgPath of fallbackImages) {
-        const cleanImgName = imgPath.toLowerCase();
-        let matches = 0;
-        
-        keywords.forEach(kw => {
-            if (cleanImgName.includes(kw)) {
-                matches++;
-            }
-        });
-        
-        if (matches > maxMatches) {
-            maxMatches = matches;
-            bestMatch = imgPath;
-        }
-    }
-    
-    return maxMatches >= 1 ? bestMatch : 'imagens/placeholder.jpg';
-}
+// ---------- Nomes ----------
 
 function extractProductName(url) {
-    const urlObj = new URL(url);
-    const pathname = urlObj.pathname.toLowerCase();
-    
-    let name = pathname.split('/')
-        .filter(part => part && !part.match(/^\d/))
+    let pathname;
+    try {
+        pathname = new URL(url).pathname.toLowerCase();
+    } catch (_) {
+        return 'produto';
+    }
+
+    return pathname.split('/')
+        .filter(part => part && !/^\d/.test(part))
         .join('-')
         .replace(/-p-/, '-')
         .replace(/-\d+$/, '')
         .replace(/mlb-\d+/gi, '')
         .replace(/[^a-z0-9-]/g, '')
         .replace(/-+/g, '-')
-        .replace(/^-|-$/g, '');
-    
-    return name || 'produto';
+        .replace(/^-|-$/g, '') || 'produto';
 }
 
-function isElectroElectronic(productName) {
-    const keywords = [
-        'fogao', 'microondas', 'lava-louca', 'maquina-de-lavar', 'depurador',
-        'purificador', 'fritadeira', 'multiprocessador', 'batedeira', 'mixer',
-        'chaleira', 'sanduicheira', 'grill', 'torradeira', 'centrifuga',
-        'panificadora', 'waffle', 'panquequeira', 'crepeira', 'pipoqueira',
-        'churrasqueira', 'balanca', 'panela-de-pressao-eletrica'
-    ];
-    return keywords.some(keyword => productName.includes(keyword));
+// Nome "bonito" (com acentos) vindo do nome do arquivo em imagens_links.json
+function exactImageName(url) {
+    let name = imageByUrl.get(url);
+    if (!name) {
+        const lowerUrl = url.toLowerCase();
+        const special = SPECIAL_IMAGE_MAPPINGS.find(([pattern]) => lowerUrl.includes(pattern));
+        if (special) name = special[1];
+    }
+    return name ? name.replace(/\.[a-z0-9]+$/i, '').replace(/\s+-\s+[A-Z0-9-]+$/, '').trim() : null;
 }
+
+// Tira códigos de loja do fim do nome ("Mlb53264816", "Up Mlbu3796784893", "Dp B0h95jnt57"...)
+const JUNK_WORD = /^(mlbu?\d+|up|dp|p|refa\w*|refsr\w*|b0[a-z0-9]{8}|\w*sku\w*|i?\d{6,}\w*)$/i;
+const UTF8_SLUGS = { c3a7: 'ç', c3a3: 'ã', c3a1: 'á', c3a9: 'é', c3b3: 'ó', c3aa: 'ê', c3ad: 'í', c3ba: 'ú', c3b5: 'õ', c3a2: 'â', c3b4: 'ô' };
+function cleanDisplayName(name) {
+    const words = name
+        .replace(/(c3[a-b][0-9a-f])/gi, m => UTF8_SLUGS[m.toLowerCase()] || m)
+        .replace(/^Produto\s+/, '')
+        .split(' ');
+    while (words.length > 2 && JUNK_WORD.test(words[words.length - 1])) words.pop();
+    return words.join(' ');
+}
+
+const ELECTRO_KEYWORDS = [
+    'fogao', 'microondas', 'lava louca', 'maquina de lavar', 'depurador',
+    'purificador', 'fritadeira', 'air fryer', 'multiprocessador', 'batedeira', 'mixer',
+    'chaleira eletrica', 'sanduicheira', 'grill', 'torradeira', 'centrifuga',
+    'panificadora', 'waffle', 'panquequeira', 'crepeira', 'pipoqueira',
+    'churrasqueira', 'balanca', 'aspirador', 'geladeira', 'chuveiro', 'abajur',
+    'cafeteira', 'liquidificador', 'ferro de passar', 'eletric'
+];
+function isElectroElectronic(lowerName) {
+    return ELECTRO_KEYWORDS.some(keyword => lowerName.includes(keyword));
+}
+
+function parsePrice(priceStr) {
+    const match = priceStr.match(/R\$\s*([\d.,]+)/);
+    if (!match) return 0;
+    return parseFloat(match[1].replace(/\./g, '').replace(',', '.')) || 0;
+}
+
+// ---------- Carregamento ----------
 
 async function loadProducts() {
     try {
-        // Primeiro carrega o mapeamento de imagens
-        await loadImageLinks();
-        
-        // Carrega produtos comprados
-        await loadProdutosComprados();
-        
-        const response = await fetch('links.txt');
-        const text = await response.text();
-        const lines = text.trim().split('\n');
-        
-        allProducts = lines.map((line, index) => {
-            const parts = line.split('\t');
-            if (parts.length >= 2) {
+        const [links, comprados, text] = await Promise.all([
+            fetchJSON('imagens_links.json', {}),
+            fetchJSON('produtos_comprados.json', {}),
+            fetch('links.txt', { cache: 'no-cache' }).then(r => {
+                if (!r.ok) throw new Error(r.status);
+                return r.text();
+            })
+        ]);
+
+        imageLinksMap = links;
+        produtosComprados = comprados;
+        imageByUrl = new Map(Object.entries(imageLinksMap).map(([name, url]) => [url, name]));
+
+        allProducts = text.split(/\r?\n/)
+            .map((line, index) => {
+                const parts = line.split('\t');
+                if (parts.length < 2 || !parts[1].trim()) return null;
+
                 const priceStr = parts[0].trim();
                 const url = parts[1].trim();
-                
-                const priceMatch = priceStr.match(/R\$\s*([\d.,]+)/);
-                let price = 0;
-                
-                if (priceMatch) {
-                    price = parseFloat(priceMatch[1].replace('.', '').replace(',', '.'));
-                }
-                
-                // Extrai o nome sujo (com hífens) para usar na busca da imagem
-                const rawExtractedName = extractProductName(url);
-                // Limpa o nome para exibir na tela
-                let name = rawExtractedName.replace(/-/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-                
-                if (!name || name.length < 5) {
-                    name = `Produto ${index + 1}`;
-                }
-                
-                // Busca a imagem correta usando a URL completa
-                const image = findBestImageMatch(url);
-                
+
+                // "rawName" é o formato usado como chave em produtos_comprados.json
+                let rawName = extractProductName(url)
+                    .replace(/-/g, ' ')
+                    .replace(/\b\w/g, l => l.toUpperCase());
+                if (rawName.length < 5) rawName = `Produto ${index + 1}`;
+
+                // Usa o nome do arquivo de imagem quando ele é descritivo (3+ palavras)
+                const fromImage = exactImageName(url);
+                const fromSlug = cleanDisplayName(rawName);
+                const slugIsJunk = /^(dp|product|produto \d+)\b/i.test(fromSlug);
+                let name = fromImage && (fromImage.split(/\s+/).length >= 3 || slugIsJunk) ? fromImage : fromSlug;
+                name = name.charAt(0).toUpperCase() + name.slice(1);
+
                 return {
-                    name: name,
-                    price: price,
+                    name,
+                    rawName,
+                    price: parsePrice(priceStr),
                     originalPrice: priceStr,
-                    url: url,
-                    image: image,
-                    isElectroElectronic: isElectroElectronic(name.toLowerCase()),
+                    url,
+                    image: findImageForUrl(url),
+                    isElectroElectronic: isElectroElectronic(rawName.toLowerCase()),
+                    comprado: produtosComprados[rawName] === true || produtosComprados[name] === true,
                     index: index + 1
                 };
-            }
-            return null;
-        }).filter(product => product !== null);
-        
-        allProducts.sort((a, b) => b.price - a.price);
-        
-        filteredProducts = [...allProducts];
-        updateProductDisplay();
-        updateStats();
-        
+            })
+            .filter(Boolean);
+
+        // Disponíveis primeiro, depois por preço (maior -> menor)
+        allProducts.sort((a, b) => (a.comprado - b.comprado) || (b.price - a.price));
     } catch (error) {
         console.error('Erro ao carregar produtos:', error);
-        showFallbackProducts();
+        allProducts = [];
     }
+
+    filterProductsByPrice(selectedPriceRange);
 }
 
-// Produtos de fallback caso o arquivo não carregue
-function showFallbackProducts() {
-    allProducts = [
-        {
-            name: 'Fogão Brastemp 4 Bocas',
-            price: 1500.00,
-            originalPrice: 'R$ 1.500,00',
-            image: 'imagens_unidas/Fogão Brastemp 4 Bocas Preto Com Mesa De Vidro E Dupla Chama BIVOLT.webp',
-            isElectroElectronic: true
-        },
-        {
-            name: 'Microondas Panasonic',
-            price: 700.00,
-            originalPrice: 'R$ 700,00',
-            image: 'imagens_unidas/Microondas Panasonic Dupla Refeição 34L Black Glass - NN-ST66NBRU.webp',
-            isElectroElectronic: true
-        },
-        {
-            name: 'Lava Louça Electrolux',
-            price: 2000.00,
-            originalPrice: 'R$ 2.000,00',
-            image: 'imagens_unidas/Lava-louça Electrolux 8 Serviços Lava E Seca 50 Min (lp08e) Preto.webp',
-            isElectroElectronic: true
-        }
-    ];
-    
-    filteredProducts = [...allProducts];
-    updateProductDisplay();
-    updateStats();
-}
+// ---------- Filtro ----------
 
-// Função para filtrar produtos por faixa de preço
 function filterProductsByPrice(range) {
     selectedPriceRange = range;
-    
+
     if (range === 'all') {
-        filteredProducts = [...allProducts];
+        filteredProducts = allProducts.slice();
+    } else if (range === '1001-2000') {
+        filteredProducts = allProducts.filter(p => p.price > 1000);
     } else {
         const [min, max] = range.split('-').map(Number);
-        filteredProducts = allProducts.filter(product => {
-            if (range === '1001-2000') {
-                return product.price > 1000;
-            }
-            return product.price >= min && product.price <= max;
-        });
+        filteredProducts = allProducts.filter(p => p.price >= min && p.price <= max);
     }
-    
+
     updateProductDisplay();
     updateStats();
-    updateActiveFilters();
-}
-
-// Função para atualizar a exibição dos produtos
-function updateProductDisplay() {
-    const productsGrid = document.getElementById('productsGrid');
-    const noProductsMessage = document.getElementById('noProductsMessage');
-    
-    if (!productsGrid) return;
-    
-    // Limpar grid
-    productsGrid.innerHTML = '';
-    
-    if (filteredProducts.length === 0) {
-        noProductsMessage.style.display = 'block';
-        return;
-    }
-    
-    noProductsMessage.style.display = 'none';
-    
-    // Adicionar produtos ao grid
-    filteredProducts.forEach(product => {
-        const productCard = createProductCard(product);
-        productsGrid.appendChild(productCard);
+    document.querySelectorAll('input[name="priceFilter"]').forEach(radio => {
+        radio.checked = radio.value === range;
     });
 }
 
-// Função para criar um card de produto
-function createProductCard(product) {
-    const card = document.createElement('div');
-    card.className = 'product-card';
-    
-    // DEBUG: Mostrar nome do produto no console
-    console.log('Produto carregado:', product.name);
-    
-    // Verificar se o produto já foi comprado
-    const isComprado = produtosComprados[product.name] === true;
-    console.log('Produto', product.name, 'comprado?', isComprado);
-    
-    if (isComprado) {
-        card.classList.add('produto-comprado');
-    }
-    
-    // Determinar ícone baseado no tipo de produto
+// ---------- Renderização ----------
+
+function updateProductDisplay() {
+    const grid = document.getElementById('productsGrid');
+    const empty = document.getElementById('noProductsMessage');
+    if (!grid) return;
+
+    const fragment = document.createDocumentFragment();
+    filteredProducts.forEach((product, i) => fragment.appendChild(createProductCard(product, i)));
+    grid.replaceChildren(fragment);
+
+    if (empty) empty.style.display = filteredProducts.length ? 'none' : 'block';
+}
+
+function createProductCard(product, position) {
+    const card = document.createElement('article');
+    card.className = 'product-card' + (product.comprado ? ' produto-comprado' : '');
+    card.style.animationDelay = `${Math.min(position, 12) * 40}ms`;
+
+    const hasImage = product.image !== PLACEHOLDER_IMAGE;
+    // A imagem só é carregada quando o card chega perto da tela (ver lazyImages)
+    const imageStyle = hasImage ? ` data-bg="${encodeURI(product.image).replace(/"/g, '%22')}"` : '';
     const iconClass = product.isElectroElectronic ? 'fas fa-plug' : 'fas fa-gift';
-    
-    // Overlay de produto adquirido
-    const overlayComprado = isComprado ? `
-        <div class="produto-adquirido-overlay">
-            <div class="check-verde">
-                <i class="fas fa-check-circle"></i>
-            </div>
-            <span class="texto-adquirido">Presente recebido</span>
-        </div>
-    ` : '';
-    
+    const name = escapeHTML(product.name);
+
     card.innerHTML = `
-        <div class="product-image" style="background-image: url('${encodeURI(product.image)}')">
+        <div class="product-image${hasImage ? '' : ' no-image'}" role="img" aria-label="${name}"${imageStyle}>
             <i class="${iconClass}"></i>
-            ${overlayComprado}
+            ${product.comprado ? `
+            <div class="produto-adquirido-overlay">
+                <div class="check-verde"><i class="fas fa-check-circle"></i></div>
+                <span class="texto-adquirido">Presente recebido</span>
+            </div>` : ''}
         </div>
         <div class="product-info">
-            <h4 class="product-name">${product.name}</h4>
-            <div class="product-price">${product.originalPrice}</div>
+            <h3 class="product-name" title="${name}">${name}</h3>
+            <div class="product-price">${escapeHTML(product.originalPrice)}</div>
             <div class="product-actions">
-                <button class="btn-presentear" data-product='${JSON.stringify(product)}' ${isComprado ? 'disabled' : ''}>
-                    <i class="fas fa-gift"></i> ${isComprado ? 'Já Presenteado' : 'Presentear'}
+                <button type="button" class="btn-presentear glass glass--tint glass-interactive" data-index="${allProducts.indexOf(product)}" ${product.comprado ? 'disabled' : ''}>
+                    <i class="fas fa-gift"></i> ${product.comprado ? 'Presenteado' : 'Presentear'}
                 </button>
-                <a href="${product.url}" target="_blank" class="btn-comprar-externo" ${isComprado ? 'style="pointer-events: none; opacity: 0.5;"' : ''}>
-                    <i class="fas fa-external-link-alt"></i> Ver produto
+                <a href="${escapeHTML(product.url)}" target="_blank" rel="noopener noreferrer"
+                   class="btn-comprar-externo glass glass-interactive" title="Abrir na loja"
+                   ${product.comprado ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>
+                    <i class="fas fa-arrow-up-right-from-square"></i> Ver produto
                 </a>
             </div>
         </div>
     `;
-    
-    // Adicionar evento ao botão Presentear (somente se não foi comprado)
-    if (!isComprado) {
-        const giftButton = card.querySelector('.btn-presentear');
-        giftButton.addEventListener('click', () => handleGiftClick(product));
-    }
-    
+
+    if (hasImage) lazyImages.observe(card.querySelector('.product-image'));
+
     return card;
 }
 
-// Função para atualizar estatísticas
+// Carregamento preguiçoso das fotos: antes eram ~13 MB baixados de uma vez
+const lazyImages = (() => {
+    const load = (el) => {
+        const src = el.dataset.bg;
+        if (!src) return;
+        delete el.dataset.bg;
+        const img = new Image();
+        img.decoding = 'async';
+        img.onload = () => { el.style.backgroundImage = `url('${src.replace(/'/g, '%27')}')`; };
+        // Se a imagem não existir no servidor, mostra o ícone no lugar
+        img.onerror = () => el.classList.add('no-image');
+        img.src = src;
+    };
+    if (!('IntersectionObserver' in window)) return { observe: load };
+    const io = new IntersectionObserver((entries) => {
+        entries.forEach(e => {
+            if (!e.isIntersecting) return;
+            io.unobserve(e.target);
+            load(e.target);
+        });
+    }, { rootMargin: '600px 0px' });
+    return { observe: (el) => io.observe(el) };
+})();
+
 function updateStats() {
-    const totalItems = document.getElementById('totalItems');
-    const filteredItems = document.getElementById('filteredItems');
-    
-    if (totalItems) totalItems.textContent = allProducts.length;
-    if (filteredItems) filteredItems.textContent = filteredProducts.length;
+    const total = document.getElementById('totalItems');
+    const filtered = document.getElementById('filteredItems');
+    if (total) total.textContent = allProducts.length;
+    if (filtered) filtered.textContent = filteredProducts.length;
 }
 
-// Função para atualizar filtros ativos
-function updateActiveFilters() {
-    // Atualizar radio buttons no sidebar
-    document.querySelectorAll('input[name="priceFilter"]').forEach(radio => {
-        radio.checked = radio.value === selectedPriceRange;
-    });
-}
+// ---------- Modal / checkout ----------
 
-// Função para lidar com clique no botão "Presentear"
-function handleGiftClick(product) {
-    currentProduct = product;
-    
-    // Sempre mostrar modal de confirmação antes de ir para o checkout
-    // (mesmo para produtos não eletrônicos, é bom o convidado revisar)
-    showVoltageModal();
-}
-
-// Função para mostrar modal de voltagem
 function showVoltageModal() {
     const modal = document.getElementById('voltageModal');
-    if (modal) {
-        modal.classList.add('active');
-        document.body.style.overflow = 'hidden';
-    }
+    if (!modal) return;
+    modal.classList.add('active');
+    document.body.style.overflow = 'hidden';
+    document.getElementById('understandBtn')?.focus({ preventScroll: true });
 }
 
-// Função para fechar modal
 function closeModal() {
     const modal = document.getElementById('voltageModal');
-    if (modal) {
-        modal.classList.remove('active');
-        document.body.style.overflow = 'auto';
-    }
+    if (!modal) return;
+    modal.classList.remove('active');
+    document.body.style.overflow = '';
 }
 
-// Função para prosseguir para checkout
 function proceedToCheckout() {
     if (!currentProduct) return;
-    
-    // Salvar produto selecionado no localStorage
-    localStorage.setItem('selectedProduct', JSON.stringify(currentProduct));
-    
-    // Redirecionar para página de checkout
+    try {
+        localStorage.setItem('selectedProduct', JSON.stringify(currentProduct));
+    } catch (error) {
+        console.error('Não foi possível salvar o produto:', error);
+    }
     window.location.href = 'checkout.html';
 }
 
-// Função para inicializar eventos
+// ---------- Eventos ----------
+
 function initializeEvents() {
-    // Eventos dos radio buttons de filtro
     document.querySelectorAll('input[name="priceFilter"]').forEach(radio => {
-        radio.addEventListener('change', (e) => {
-            if (e.target.checked) {
-                filterProductsByPrice(e.target.value);
-            }
+        radio.addEventListener('change', e => {
+            if (e.target.checked) filterProductsByPrice(e.target.value);
         });
     });
-    
-    // Evento do botão limpar filtro
-    const clearFilterBtn = document.getElementById('clearFilterBtn');
-    if (clearFilterBtn) {
-        clearFilterBtn.addEventListener('click', () => {
-            filterProductsByPrice('all');
-        });
-    }
-    
-    // Eventos do modal
-    const closeModalBtn = document.getElementById('closeModal');
-    const cancelBtn = document.getElementById('cancelBtn');
-    const understandBtn = document.getElementById('understandBtn');
-    
-    if (closeModalBtn) {
-        closeModalBtn.addEventListener('click', closeModal);
-    }
-    
-    if (cancelBtn) {
-        cancelBtn.addEventListener('click', closeModal);
-    }
-    
-    if (understandBtn) {
-        understandBtn.addEventListener('click', () => {
-            closeModal();
-            proceedToCheckout();
-        });
-    }
-    
-    // Fechar modal clicando fora
-    const modalOverlay = document.getElementById('voltageModal');
-    if (modalOverlay) {
-        modalOverlay.addEventListener('click', (e) => {
-            if (e.target === modalOverlay) {
-                closeModal();
-            }
-        });
-    }
-    
-    // Eventos das opções de mensagem
-    document.querySelectorAll('.message-option').forEach(option => {
-        option.addEventListener('click', () => {
-            document.querySelectorAll('.message-option').forEach(opt => {
-                opt.classList.remove('active');
-            });
-            option.classList.add('active');
-        });
+
+    document.getElementById('clearFilterBtn')?.addEventListener('click', () => filterProductsByPrice('all'));
+
+    // Um único listener para todos os botões "Presentear"
+    document.getElementById('productsGrid')?.addEventListener('click', e => {
+        const button = e.target.closest('.btn-presentear');
+        if (!button || button.disabled) return;
+        currentProduct = allProducts[Number(button.dataset.index)];
+        if (currentProduct) showVoltageModal();
     });
-    
-    // Selecionar primeira opção de mensagem por padrão
-    const firstMessage = document.querySelector('.message-option');
-    if (firstMessage) {
-        firstMessage.classList.add('active');
-    }
+
+    document.getElementById('closeModal')?.addEventListener('click', closeModal);
+    document.getElementById('cancelBtn')?.addEventListener('click', closeModal);
+    document.getElementById('understandBtn')?.addEventListener('click', () => {
+        closeModal();
+        proceedToCheckout();
+    });
+
+    const overlay = document.getElementById('voltageModal');
+    overlay?.addEventListener('click', e => {
+        if (e.target === overlay) closeModal();
+    });
+
+    document.addEventListener('keydown', e => {
+        if (e.key === 'Escape' && overlay?.classList.contains('active')) closeModal();
+    });
 }
 
-// Inicialização quando o DOM estiver carregado
 document.addEventListener('DOMContentLoaded', () => {
-    loadProducts();
     initializeEvents();
+    loadProducts();
 });
 
+// Ao voltar do checkout pelo botão "voltar" do navegador, garante que a página não fique travada
+window.addEventListener('pageshow', () => {
+    document.body.style.overflow = '';
+    document.getElementById('voltageModal')?.classList.remove('active');
+});
 
-// Função para copiar chave PIX
-function copyPixKey(key, name) {
-    // Criar elemento temporário para copiar
-    const tempInput = document.createElement('input');
-    tempInput.value = key;
-    document.body.appendChild(tempInput);
-    tempInput.select();
-    
+// ---------- PIX ----------
+
+async function copyPixKey(key, name) {
+    let copied = false;
     try {
-        document.execCommand('copy');
-        // Mostrar feedback visual
-        showPixCopyFeedback(name);
-    } catch (err) {
-        console.error('Erro ao copiar:', err);
-        alert('Não foi possível copiar. Chave PIX ' + name + ': ' + key);
+        await navigator.clipboard.writeText(key);
+        copied = true;
+    } catch (_) {
+        // Fallback para navegadores antigos / http sem permissão
+        const temp = document.createElement('textarea');
+        temp.value = key;
+        temp.setAttribute('readonly', '');
+        temp.style.cssText = 'position:fixed;opacity:0;';
+        document.body.appendChild(temp);
+        temp.select();
+        try { copied = document.execCommand('copy'); } catch (__) { copied = false; }
+        temp.remove();
     }
-    
-    document.body.removeChild(tempInput);
+
+    if (copied) {
+        showPixCopyFeedback(name);
+    } else {
+        alert(`Não foi possível copiar. Chave PIX ${name}: ${key}`);
+    }
 }
 
-// Mostrar feedback de cópia
+let feedbackTimer;
 function showPixCopyFeedback(name) {
-    // Criar elemento de feedback
+    document.querySelector('.pix-copy-feedback')?.remove();
+    clearTimeout(feedbackTimer);
+
     const feedback = document.createElement('div');
-    feedback.className = 'pix-copy-feedback';
-    feedback.innerHTML = `<i class="fas fa-check-circle"></i> Chave PIX de ${name} copiada!`;
+    feedback.className = 'pix-copy-feedback glass glass--dark';
+    feedback.setAttribute('role', 'status');
+    feedback.innerHTML = `<i class="fas fa-check-circle"></i> Chave PIX de ${escapeHTML(name)} copiada!`;
     document.body.appendChild(feedback);
-    
-    // Animar entrada
-    setTimeout(() => {
-        feedback.classList.add('show');
-    }, 10);
-    
-    // Remover após 3 segundos
-    setTimeout(() => {
+
+    requestAnimationFrame(() => requestAnimationFrame(() => feedback.classList.add('show')));
+
+    feedbackTimer = setTimeout(() => {
         feedback.classList.remove('show');
-        setTimeout(() => {
-            document.body.removeChild(feedback);
-        }, 300);
-    }, 3000);
+        setTimeout(() => feedback.remove(), 350);
+    }, 2800);
 }

@@ -1,0 +1,246 @@
+/* ==========================================================
+   LIQUID GLASS
+   Versão web do visual do expo-glass-effect (GlassView / UIGlassEffect
+   do iOS 26). Usado SOMENTE em barras e botões.
+
+   Uso:
+     class="glass"                -> estilo "regular"
+     class="glass glass--clear"   -> estilo "clear" (mais transparente)
+     class="glass glass--tint"    -> com tintColor azul
+     class="glass glass--gold"    -> com tintColor dourado
+     class="glass glass--dark"    -> com tintColor escuro
+     + "glass-interactive"        -> isInteractive (reage ao toque/mouse)
+   ========================================================== */
+
+:root {
+    --lg-blur: 12px;
+    --lg-saturate: 190%;
+    --lg-tint: rgba(255, 255, 255, 0.24);
+    --lg-text: #1E2B45;
+    --lg-shadow:
+        0 12px 32px -10px rgba(30, 43, 69, 0.30),
+        0 3px 10px -3px rgba(30, 43, 69, 0.16);
+}
+
+.glass {
+    position: relative;
+    isolation: isolate;
+    color: var(--lg-text);
+    background-color: var(--lg-tint);
+    -webkit-backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(1.06);
+    backdrop-filter: blur(var(--lg-blur)) saturate(var(--lg-saturate)) brightness(1.06);
+    border: 0;
+    box-shadow:
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.35),
+        inset 0 0 0 0.5px rgba(255, 255, 255, 0.45),
+        inset 0 -14px 22px -16px rgba(255, 255, 255, 0.55),
+        var(--lg-shadow);
+    overflow: hidden;
+}
+
+/* Refração de lente (Chromium): glass.js gera um filtro SVG por elemento
+   e aplica via backdrop-filter inline. Aqui só deixamos o vidro mais
+   transparente para a refração aparecer, como no iOS 26. */
+:where(html.lg-refract) .glass {
+    --lg-refract-blur: 2.5;
+    --lg-refract-saturate: 1.7;
+    --lg-refract-depth: 1;
+}
+:where(html.lg-refract) .glass:not(.glass--tint):not(.glass--gold):not(.glass--dark):not(.glass--green) {
+    --lg-tint: rgba(255, 255, 255, 0.12);
+}
+:where(html.lg-refract) .glass--clear {
+    --lg-tint: rgba(255, 255, 255, 0.04);
+    --lg-refract-blur: 0.6;
+}
+:where(html.lg-refract) .glass--tint  { --lg-tint: rgba(74, 112, 166, 0.55); }
+:where(html.lg-refract) .glass--gold  { --lg-tint: rgba(186, 148, 88, 0.58); }
+:where(html.lg-refract) .glass--green { --lg-tint: rgba(28, 160, 96, 0.58); }
+:where(html.lg-refract) .glass--dark  { --lg-tint: rgba(24, 33, 54, 0.5); }
+:where(html.lg-refract) .glass::before { opacity: 0.55; }
+
+/* Reflexo especular + brilho que segue o ponteiro */
+.glass::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    top: 0; left: 0; width: auto; height: auto;
+    transform: none;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: -1;
+    background:
+        radial-gradient(160px circle at var(--lg-x, 28%) var(--lg-y, -20%), rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 70%),
+        linear-gradient(180deg, rgba(255, 255, 255, 0.32) 0%, rgba(255, 255, 255, 0.04) 48%, rgba(255, 255, 255, 0) 52%, rgba(255, 255, 255, 0.10) 100%);
+    opacity: 0.9;
+    transition: opacity 0.35s ease;
+}
+
+/* Aro de luz na borda (luz vindo de cima-esquerda / reflexo embaixo-direita) */
+.glass::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    pointer-events: none;
+    background: linear-gradient(135deg,
+        rgba(255, 255, 255, 0.95) 0%,
+        rgba(255, 255, 255, 0.25) 28%,
+        rgba(255, 255, 255, 0.02) 50%,
+        rgba(255, 255, 255, 0.25) 72%,
+        rgba(255, 255, 255, 0.80) 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0);
+}
+
+/* Botões dentro dos cards ficam sobre fundo branco: o desfoque não muda nada
+   visualmente e custa caro (são ~180 botões). Mantém só o brilho do vidro. */
+.product-card .glass,
+.modal .glass {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+}
+
+/* ---------- Variantes (glassEffectStyle / tintColor) ---------- */
+.glass--clear {
+    --lg-tint: rgba(255, 255, 255, 0.10);
+    --lg-blur: 6px;
+}
+
+.glass--tint {
+    --lg-tint: rgba(74, 112, 166, 0.72);
+    --lg-text: #fff;
+}
+.glass--tint::after,
+.glass--gold::after,
+.glass--dark::after {
+    opacity: 0.7;
+}
+
+.glass--gold {
+    --lg-tint: rgba(186, 148, 88, 0.74);
+    --lg-text: #fff;
+}
+
+.glass--green {
+    --lg-tint: rgba(28, 160, 96, 0.72);
+    --lg-text: #fff;
+}
+.glass--green::after { opacity: 0.7; }
+.glass--green::before { opacity: 0.55; }
+
+.glass--dark {
+    --lg-tint: rgba(24, 33, 54, 0.62);
+    --lg-text: #fff;
+}
+
+.glass--tint::before,
+.glass--gold::before,
+.glass--dark::before {
+    opacity: 0.55;
+}
+
+/* ---------- isInteractive ---------- */
+.glass-interactive {
+    cursor: pointer;
+    transition:
+        transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+        box-shadow 0.35s ease,
+        background-color 0.35s ease;
+    -webkit-tap-highlight-color: transparent;
+}
+
+.glass-interactive:hover {
+    transform: translateY(-1px) scale(1.025);
+    --lg-shadow:
+        0 18px 40px -12px rgba(30, 43, 69, 0.38),
+        0 4px 12px -3px rgba(30, 43, 69, 0.18);
+}
+
+.glass-interactive:hover::before {
+    opacity: 1;
+}
+
+.glass-interactive:active {
+    transform: scale(0.965);
+    transition-duration: 0.12s;
+}
+
+.glass-interactive:focus-visible {
+    outline: 2px solid rgba(74, 112, 166, 0.9);
+    outline-offset: 3px;
+}
+
+.glass[disabled],
+.glass[aria-disabled="true"] {
+    cursor: not-allowed;
+    filter: grayscale(0.6);
+    opacity: 0.6;
+    transform: none !important;
+}
+
+/* Sem suporte a backdrop-filter: cai num vidro "fosco" legível */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { --lg-tint: rgba(255, 255, 255, 0.88); }
+    .glass--clear { --lg-tint: rgba(255, 255, 255, 0.8); }
+    .glass--tint { --lg-tint: rgba(74, 112, 166, 0.95); }
+    .glass--gold { --lg-tint: rgba(186, 148, 88, 0.95); }
+    .glass--green {
+    --lg-tint: rgba(28, 160, 96, 0.72);
+    --lg-text: #fff;
+}
+.glass--green::after { opacity: 0.7; }
+.glass--green::before { opacity: 0.55; }
+
+.glass--dark { --lg-tint: rgba(24, 33, 54, 0.92); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .glass-interactive,
+    .glass-interactive:hover,
+    .glass-interactive:active {
+        transition: none;
+        transform: none;
+    }
+}
+
+/* ==========================================================
+   Fundo "aurora" compartilhado (dá cor para o vidro refratar)
+   ========================================================== */
+.aurora {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+    background:
+        radial-gradient(1200px 700px at 10% -10%, #DCE7F6 0%, rgba(220, 231, 246, 0) 60%),
+        radial-gradient(900px 600px at 100% 0%, #F6E6DA 0%, rgba(246, 230, 218, 0) 60%),
+        #FAF7F2;
+}
+
+.aurora span {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(70px);
+    opacity: 0.55;
+    animation: aurora-drift 26s ease-in-out infinite alternate;
+}
+
+.aurora span:nth-child(1) { width: 520px; height: 520px; left: -120px; top: 8%;   background: #9BB5DE; }
+.aurora span:nth-child(2) { width: 460px; height: 460px; right: -100px; top: 22%; background: #F0C9B8; animation-delay: -6s; }
+.aurora span:nth-child(3) { width: 420px; height: 420px; left: 30%; top: 55%;    background: #E6D3A8; animation-delay: -12s; opacity: 0.45; }
+.aurora span:nth-child(4) { width: 380px; height: 380px; right: 12%; bottom: -8%; background: #B9C6EE; animation-delay: -18s; }
+
+@keyframes aurora-drift {
+    0%   { transform: translate(0, 0) scale(1); }
+    50%  { transform: translate(60px, -40px) scale(1.08); }
+    100% { transform: translate(-40px, 50px) scale(0.95); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .aurora span { animation: none; }
+}
