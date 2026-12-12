@@ -801,9 +801,19 @@
 
 
 /* ==========================================================
-   Redesign Liquid Glass (barras e botões)
+   Visual iOS (mesmo do style.css): cartões brancos agrupados,
+   tipografia SF, azul do sistema e vidro só em barras e botões
    ========================================================== */
-body { font-family: var(--font-body, 'Manrope', sans-serif); }
+:root {
+    --primary-color: var(--accent);
+    --primary-light: #7DB5FF;
+    --primary-lighter: #E6F0FF;
+    --primary-dark: var(--accent);
+    --primary-darker: var(--label);
+}
+
+body { font-family: var(--font-body); }
+.checkout-main { background: none; padding-top: calc(var(--topbar-h) + 44px); }
 
 /* checkout.css usa "background:" e "box-shadow:" próprios; aqui o vidro volta a valer */
 .checkout-header.glass,
@@ -813,88 +823,169 @@ body { font-family: var(--font-body, 'Manrope', sans-serif); }
 .btn-whatsapp.glass,
 .toast.glass {
     background: var(--lg-tint);
+    background-image: none;
     color: var(--lg-text);
-    box-shadow:
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.85),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.35),
-        inset 0 0 0 0.5px rgba(255, 255, 255, 0.45),
-        inset 0 -14px 22px -16px rgba(255, 255, 255, 0.55),
-        var(--lg-shadow);
+    border: 0;
 }
-
-.checkout-header.glass {
-    padding: 0 22px 0 8px;
-}
-
-.checkout-main { padding-top: calc(var(--topbar-h, 64px) + 48px); }
+.checkout-header.glass { padding: 0 20px 0 6px; }
 
 .back-link.glass {
-    background-image: none;
     opacity: 1;
-    height: 46px;
-    padding: 0 18px;
-    font-size: 0.92rem;
+    height: 44px;
+    padding: 0 16px;
+    border-radius: var(--radius-full);
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
 }
 .back-link.glass:hover { transform: translateX(-3px) scale(1.02); }
-.back-link.glass i { color: var(--primary-dark); }
+.back-link.glass i { color: var(--accent); }
+.checkout-header .monogram { text-shadow: 0 0 10px rgba(255, 255, 255, 0.8); }
 
+/* Seções = cartões "inset grouped" */
 .product-summary,
 .checkout-options,
 .confirmation-section {
-    background: var(--paper, #FFFDFA);
-    border-radius: 28px;
-    box-shadow: var(--shadow-md), 0 0 0 1px rgba(30, 43, 69, 0.05);
+    background: var(--card);
+    border: 0;
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    overflow: hidden;
 }
 
+.summary-header {
+    background: none;
+    color: var(--label);
+    padding: 22px 26px 0;
+}
 .summary-header h2,
 .options-header h2,
 .confirmation-message h3 {
-    font-family: var(--font-serif, 'Cormorant Garamond', serif);
-    font-weight: 600;
+    font-family: var(--font-display);
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--label);
 }
+.summary-header h2 i,
+.options-header h2 i { color: var(--accent); margin-right: 4px; }
+.options-subtitle { color: var(--label-2); font-size: 15px; }
 
-.btn-copy.glass,
-.btn-external.glass {
+.product-image-large {
+    background-color: #fff;
     background-image: none;
     border: 0;
-    border-radius: var(--radius-full);
+    border-radius: 22px;
+    box-shadow: inset 0 0 0 0.5px var(--separator);
 }
-.btn-copy.glass:not(.glass--tint) { color: var(--primary-darker); --lg-tint: rgba(226, 236, 248, 0.6); }
+.product-details h3 { font-size: 19px; font-weight: 600; letter-spacing: -0.015em; color: var(--label); }
+.product-price-large {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: var(--label);
+    font-family: var(--font-display);
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variant-numeric: tabular-nums;
+}
+
+.voltage-warning {
+    background: rgba(255, 159, 10, 0.12);
+    border: 0;
+    border-radius: 14px;
+    color: #9A5B00;
+    font-size: 15px;
+}
+.voltage-warning i { color: var(--warning); }
+
+/* Opções de presente */
+.option-card {
+    background: var(--bg-grouped);
+    border: 0;
+    border-radius: 22px;
+    box-shadow: none;
+    transition: transform 0.4s var(--ease), box-shadow 0.4s var(--ease);
+}
+.option-card:hover { transform: translateY(-2px); box-shadow: var(--shadow); border-color: transparent; }
+.option-recommended {
+    background: var(--bg-grouped);
+    box-shadow: inset 0 0 0 2px var(--accent);
+}
+.option-badge {
+    background: var(--accent);
+    box-shadow: 0 4px 12px -4px rgba(10, 122, 255, 0.6);
+    font-weight: 600;
+}
+.option-icon { color: var(--accent); }
+.option-content h3 { font-size: 19px; font-weight: 700; letter-spacing: -0.02em; color: var(--label); }
+.option-description { color: var(--label-2); }
+
+/* Linhas de informação (lista agrupada branca) */
+.pix-qr-code { border: 0; border-radius: 18px; box-shadow: var(--shadow); }
+.option-instructions,
+.address-card,
+.external-purchase,
+.whatsapp-options {
+    background: var(--card);
+    background-image: none;
+    border: 0;
+    border-radius: 18px;
+    box-shadow: none;
+}
+.external-info { background: var(--bg-grouped); border: 0; border-radius: 12px; }
+.option-instructions h4,
+.address-card h4,
+.external-purchase h4,
+.whatsapp-options h4 { color: var(--label); font-weight: 600; }
+.option-instructions h4 i,
+.address-card h4 i,
+.external-purchase h4 i { color: var(--accent); }
+.info-label { color: var(--label-2); }
+.info-value { color: var(--label); font-variant-numeric: tabular-nums; }
+
+/* Botões */
+.btn-copy.glass,
+.btn-external.glass {
+    border-radius: var(--radius-full);
+    font-weight: 600;
+}
+.btn-copy.glass.glass--tint,
+.btn-external.glass.glass--tint { --lg-tint: var(--accent); --lg-text: #fff; }
+.btn-copy.glass:not(.glass--tint) { --lg-tint: var(--fill); --lg-text: var(--accent); }
+.btn-external.glass:hover { color: #fff; }
 
 .btn-whatsapp.glass {
-    background-image: none;
-    border-radius: 26px;
+    border-radius: 22px;
+    --lg-tint: #25D366;
+    --lg-text: #fff;
 }
 .btn-whatsapp.glass::before {
     width: auto; height: auto;
     top: 0; left: 0;
     transform: none;
-    background:
-        radial-gradient(180px circle at var(--lg-x, 28%) var(--lg-y, -20%), rgba(255, 255, 255, 0.5), rgba(255, 255, 255, 0) 70%),
-        linear-gradient(180deg, rgba(255, 255, 255, 0.3) 0%, rgba(255, 255, 255, 0) 50%);
     border-radius: inherit;
-    transition: opacity 0.35s ease;
 }
 .btn-whatsapp.glass:hover::before { width: auto; height: auto; }
-.btn-whatsapp.glass:hover { --lg-shadow: 0 18px 40px -12px rgba(18, 120, 70, 0.45); }
-.btn-external.glass:hover { --lg-shadow: 0 18px 40px -12px rgba(50, 77, 115, 0.45); color: #fff; }
+.btn-whatsapp.glass:hover { --lg-shadow: 0 16px 34px -12px rgba(37, 211, 102, 0.55); }
 
 .toast.glass {
-    background-image: none;
     position: fixed;
     left: 50%;
     right: auto;
     bottom: 28px;
     border-radius: var(--radius-full);
-    padding: 14px 22px;
+    padding: 13px 22px;
+    font-size: 15px;
+    font-weight: 600;
     transform: translate(-50%, 140%);
     transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
 }
 .toast.glass.show { transform: translate(-50%, 0); }
-.toast.glass .toast-content i { color: #7EE2B0; }
+.toast.glass .toast-content i { color: #30D158; }
 
 @media (max-width: 760px) {
-    .checkout-header.glass { padding: 0 18px 0 6px; }
+    .checkout-header.glass { padding: 0 16px 0 6px; }
     .back-link.glass span { display: none; }
     .back-link.glass { width: 44px; padding: 0; justify-content: center; }
+    .summary-header { padding: 18px 20px 0; }
 }

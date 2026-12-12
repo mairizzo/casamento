@@ -57,9 +57,10 @@
                     nx *= px < 0 ? -1 : 1;
                     ny *= py < 0 ? -1 : 1;
 
-                    // perfil "squircle": forte na borda, some suavemente para o centro
+                    // perfil de lente convexa (arco de círculo): quase nada no
+                    // miolo e uma curva forte bem na borda, como o vidro do iOS
                     const t = 1 - dist / bezel;
-                    const strength = Math.pow(t, 3);
+                    const strength = 1 - Math.sqrt(1 - t * t);
                     // amostra para dentro: o fundo "dobra" ao entrar na lente
                     dx = -nx * strength;
                     dy = -ny * strength;
@@ -115,7 +116,7 @@
             return isNaN(n) ? d : n;
         };
         return {
-            blur: num('--lg-refract-blur', 2.5),
+            blur: num('--lg-refract-blur', 0.8),
             saturate: num('--lg-refract-saturate', 1.7),
             depth: num('--lg-refract-depth', 1),
             aberration: num('--lg-refract-aberration', 1),
@@ -132,8 +133,8 @@
         radius = Math.min(radius, w / 2, h / 2);
 
         const opts = readOptions(node);
-        const bezel = Math.max(6, Math.min(Math.min(w, h) * 0.3, 22));
-        const scale = bezel * 1.15 * opts.depth;
+        const bezel = Math.max(8, Math.min(Math.min(w, h) * 0.5, 40));
+        const scale = bezel * 1.6 * opts.depth;
         const sig = `${w}|${h}|${radius}|${bezel}|${scale}|${opts.blur}|${opts.saturate}|${opts.aberration}`;
         if (node.__lgSig === sig) return;
         node.__lgSig = sig;
@@ -159,7 +160,7 @@
         }));
 
         // Aberração cromática: cada canal refrata um pouco diferente
-        const ab = 0.06 * opts.aberration;
+        const ab = 0.09 * opts.aberration;
         const channels = [
             { s: scale * (1 + ab), m: '1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0', r: 'cr' },
             { s: scale,            m: '0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0', r: 'cg' },
