@@ -662,3 +662,16 @@ button { font: inherit; color: inherit; }
     content-visibility: auto;
     contain-intrinsic-size: auto 420px;
 }
+
+/* Logos de marca (PNG transparente em imagens_logos/) */
+.brand-logo {
+    width: 1.25em;
+    height: 1.25em;
+    object-fit: contain;
+    flex-shrink: 0;
+    display: inline-block;
+    vertical-align: -0.25em;
+}
+.brand-logo--lg { width: 56px; height: 56px; }
+.pix-icon { background: rgba(255, 255, 255, 0.92); }
+.pix-icon .brand-logo { width: 24px; height: 24px; }
