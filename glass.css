@@ -93,7 +93,7 @@
 }
 
 .glass--tint {
-    --lg-tint: rgba(10, 122, 255, 0.72);
+    --lg-tint: rgba(79, 95, 60, 0.72);
     --lg-text: #fff;
 }
 .glass--tint::after,
@@ -152,7 +152,7 @@
 }
 
 .glass-interactive:focus-visible {
-    outline: 2px solid rgba(10, 122, 255, 0.9);
+    outline: 2px solid rgba(79, 95, 60, 0.9);
     outline-offset: 3px;
 }
 
@@ -168,7 +168,7 @@
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
     .glass { --lg-tint: rgba(255, 255, 255, 0.88); }
     .glass--clear { --lg-tint: rgba(255, 255, 255, 0.8); }
-    .glass--tint { --lg-tint: rgba(10, 122, 255, 0.95); }
+    .glass--tint { --lg-tint: rgba(79, 95, 60, 0.95); }
     .glass--gold { --lg-tint: rgba(200, 150, 79, 0.95); }
     .glass--green {
     --lg-tint: rgba(52, 199, 89, 0.78);
@@ -190,41 +190,14 @@
 }
 
 /* ==========================================================
-   Fundo "aurora" compartilhado (dá cor para o vidro refratar)
+   Fundo compartilhado: luz de manhã, sem manchas nem animação
    ========================================================== */
 .aurora {
     position: fixed;
     inset: 0;
     z-index: 0;
-    overflow: hidden;
     pointer-events: none;
-    background:
-        radial-gradient(1200px 700px at 10% -10%, #DDEBFF 0%, rgba(221, 235, 255, 0) 60%),
-        radial-gradient(900px 600px at 100% 0%, #F7E7F2 0%, rgba(247, 231, 242, 0) 60%),
-        #F2F2F7;
-}
-
-.aurora span {
-    position: absolute;
-    border-radius: 50%;
-    filter: blur(70px);
-    opacity: 0.5;
-    animation: aurora-drift 26s ease-in-out infinite alternate;
-}
-
-.aurora span:nth-child(1) { width: 520px; height: 520px; left: -120px; top: 8%;   background: #9CC3FF; }
-.aurora span:nth-child(2) { width: 460px; height: 460px; right: -100px; top: 22%; background: #F5C6DD; animation-delay: -6s; }
-.aurora span:nth-child(3) { width: 420px; height: 420px; left: 30%; top: 55%;    background: #FFD9B5; animation-delay: -12s; opacity: 0.4; }
-.aurora span:nth-child(4) { width: 380px; height: 380px; right: 12%; bottom: -8%; background: #C9C2FF; animation-delay: -18s; }
-
-@keyframes aurora-drift {
-    0%   { transform: translate(0, 0) scale(1); }
-    50%  { transform: translate(60px, -40px) scale(1.08); }
-    100% { transform: translate(-40px, 50px) scale(0.95); }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .aurora span { animation: none; }
+    background: linear-gradient(168deg, #DCE7EA 0%, #EEF2EE 42%, #F5F6F3 100%);
 }
 
 /* Refração de lente (Chromium): glass.js gera um filtro SVG por elemento
@@ -245,7 +218,7 @@
     --lg-tint: rgba(255, 255, 255, 0.02);
     --lg-refract-blur: 0.3;
 }
-:where(html.lg-refract) .glass--tint  { --lg-tint: rgba(10, 122, 255, 0.5); }
+:where(html.lg-refract) .glass--tint  { --lg-tint: rgba(79, 95, 60, 0.5); }
 :where(html.lg-refract) .glass--gold  { --lg-tint: rgba(200, 150, 79, 0.52); }
 :where(html.lg-refract) .glass--green { --lg-tint: rgba(52, 199, 89, 0.55); }
 :where(html.lg-refract) .glass--dark  { --lg-tint: rgba(28, 28, 30, 0.45); }

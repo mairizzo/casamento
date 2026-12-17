@@ -272,12 +272,12 @@ function createProductCard(product, position) {
             <div class="product-price">${escapeHTML(product.originalPrice)}</div>
             <div class="product-actions">
                 <button type="button" class="btn-presentear glass glass--tint glass-interactive" data-index="${allProducts.indexOf(product)}" ${product.comprado ? 'disabled' : ''}>
-                    <i class="fas fa-gift"></i> ${product.comprado ? 'Presenteado' : 'Presentear'}
+                    ${product.comprado ? 'Presenteado' : 'Presentear'}
                 </button>
                 <a href="${escapeHTML(product.url)}" target="_blank" rel="noopener noreferrer"
                    class="btn-comprar-externo glass glass-interactive" title="Abrir na loja"
                    ${product.comprado ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>
-                    <i class="fas fa-arrow-up-right-from-square"></i> Ver produto
+                    Ver produto
                 </a>
             </div>
         </div>
@@ -429,6 +429,15 @@ async function copyAddress() {
         showCopyFeedback('Endereço copiado!');
     } else {
         alert(`Não foi possível copiar. Endereço:\n${address}`);
+    }
+}
+
+async function copyCep() {
+    const cep = document.getElementById('deliveryAddress').innerText.match(/\d{5}-\d{3}/)[0];
+    if (await copyText(cep)) {
+        showCopyFeedback('CEP copiado!');
+    } else {
+        alert(`Não foi possível copiar. CEP: ${cep}`);
     }
 }
 

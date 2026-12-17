@@ -806,8 +806,8 @@
    ========================================================== */
 :root {
     --primary-color: var(--accent);
-    --primary-light: #7DB5FF;
-    --primary-lighter: #E6F0FF;
+    --primary-light: #A9B68F;
+    --primary-lighter: #E9EEE1;
     --primary-dark: var(--accent);
     --primary-darker: var(--label);
 }
@@ -913,7 +913,7 @@ body { font-family: var(--font-body); }
 }
 .option-badge {
     background: var(--accent);
-    box-shadow: 0 4px 12px -4px rgba(10, 122, 255, 0.6);
+    box-shadow: 0 4px 12px -4px rgba(79, 95, 60, 0.6);
     font-weight: 600;
 }
 .option-icon { color: var(--accent); }
@@ -988,4 +988,12 @@ body { font-family: var(--font-body); }
     .back-link.glass span { display: none; }
     .back-link.glass { width: 44px; padding: 0; justify-content: center; }
     .summary-header { padding: 18px 20px 0; }
+}
+
+/* Com "Reduzir movimento" a animação de entrada não roda: sem isto o
+   conteúdo ficaria preso em opacity: 0 */
+@media (prefers-reduced-motion: reduce) {
+    .product-summary,
+    .checkout-options,
+    .confirmation-section { opacity: 1 !important; transform: none !important; }
 }
