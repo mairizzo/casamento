@@ -393,17 +393,17 @@ window.addEventListener('pageshow', () => {
     document.getElementById('voltageModal')?.classList.remove('active');
 });
 
-// ---------- PIX ----------
+// ---------- Copiar (PIX e endereço) ----------
 
-async function copyPixKey(key, name) {
+async function copyText(text) {
     let copied = false;
     try {
-        await navigator.clipboard.writeText(key);
+        await navigator.clipboard.writeText(text);
         copied = true;
     } catch (_) {
         // Fallback para navegadores antigos / http sem permissão
         const temp = document.createElement('textarea');
-        temp.value = key;
+        temp.value = text;
         temp.setAttribute('readonly', '');
         temp.style.cssText = 'position:fixed;opacity:0;';
         document.body.appendChild(temp);
@@ -411,23 +411,36 @@ async function copyPixKey(key, name) {
         try { copied = document.execCommand('copy'); } catch (__) { copied = false; }
         temp.remove();
     }
+    return copied;
+}
 
-    if (copied) {
-        showPixCopyFeedback(name);
+async function copyPixKey(key, name) {
+    if (await copyText(key)) {
+        showCopyFeedback(`Chave PIX de ${name} copiada!`);
     } else {
         alert(`Não foi possível copiar. Chave PIX ${name}: ${key}`);
     }
 }
 
+async function copyAddress() {
+    const address = document.getElementById('deliveryAddress').innerText
+        .split('\n').map((line) => line.trim()).filter(Boolean).join('\n');
+    if (await copyText(address)) {
+        showCopyFeedback('Endereço copiado!');
+    } else {
+        alert(`Não foi possível copiar. Endereço:\n${address}`);
+    }
+}
+
 let feedbackTimer;
-function showPixCopyFeedback(name) {
+function showCopyFeedback(message) {
     document.querySelector('.pix-copy-feedback')?.remove();
     clearTimeout(feedbackTimer);
 
     const feedback = document.createElement('div');
     feedback.className = 'pix-copy-feedback glass glass--dark';
     feedback.setAttribute('role', 'status');
-    feedback.innerHTML = `<i class="fas fa-check-circle"></i> Chave PIX de ${escapeHTML(name)} copiada!`;
+    feedback.innerHTML = `<i class="fas fa-check-circle"></i> ${escapeHTML(message)}`;
     document.body.appendChild(feedback);
 
     requestAnimationFrame(() => requestAnimationFrame(() => feedback.classList.add('show')));

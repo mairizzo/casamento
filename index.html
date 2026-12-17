@@ -40,6 +40,7 @@
         <div class="topbar-links">
             <a href="#presentes" class="topbar-link glass glass--clear glass-interactive"><i class="fas fa-gift"></i><span>Presentes</span></a>
             <a href="#pix" class="topbar-link glass glass--clear glass-interactive"><img class="brand-logo" src="imagens_logos/pix.png" alt="" width="20" height="20"><span>PIX</span></a>
+            <a href="#endereco" class="topbar-link glass glass--clear glass-interactive" aria-label="Endereço para entrega"><i class="fas fa-location-dot"></i><span>Endereço</span></a>
             <a href="#contato" class="topbar-link glass glass--clear glass-interactive"><img class="brand-logo" src="imagens_logos/whatsapp.png" alt="" width="20" height="20"><span>Contato</span></a>
         </div>
     </nav>
@@ -81,6 +82,23 @@
                 <i class="fas fa-copy pix-copy-icon"></i>
             </button>
         </div>
+
+        <!-- Endereço para entrega (o mesmo do checkout.html) -->
+        <section class="delivery-card" id="endereco" aria-labelledby="deliveryTitle">
+            <span class="delivery-icon"><i class="fas fa-location-dot"></i></span>
+            <div class="delivery-content">
+                <h2 class="delivery-title" id="deliveryTitle">Endereço para entrega dos presentes</h2>
+                <address class="delivery-address" id="deliveryAddress">
+                    <strong>Rua Quintino Bocaiuva, 414</strong><br>
+                    Bloco 2, Apto 301<br>
+                    Bairro Santa Rosa, Belo Horizonte<br>
+                    CEP: 31255-550
+                </address>
+            </div>
+            <button type="button" class="delivery-copy glass glass--tint glass-interactive" onclick="copyAddress()">
+                <i class="fas fa-copy"></i> Copiar endereço
+            </button>
+        </section>
 
         <a href="#presentes" class="scroll-cue" aria-label="Ver a lista">
             <span>Ver a lista</span>

@@ -268,6 +268,56 @@ strong { font-weight: 600; }
 .pix-copy-icon { font-size: 15px; opacity: 0.8; transition: opacity 0.2s ease; }
 .pix-button:hover .pix-copy-icon { opacity: 1; }
 
+/* Endereço para entrega */
+.delivery-card {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    width: 100%;
+    max-width: 680px;
+    margin-top: 16px;
+    padding: 20px 22px;
+    background: var(--card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+    text-align: left;
+    animation: rise 0.9s 0.36s var(--ease) both;
+}
+.delivery-icon {
+    width: 52px;
+    height: 52px;
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    font-size: 22px;
+    color: var(--accent);
+    background: var(--accent-soft);
+}
+.delivery-content { flex: 1; min-width: 0; }
+.delivery-title {
+    font-family: var(--font-display);
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+}
+.delivery-address { margin-top: 6px; font-style: normal; font-size: 16px; line-height: 1.45; color: var(--label-2); }
+.delivery-address strong { color: var(--label); }
+.delivery-copy {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    height: 46px;
+    padding: 0 20px;
+    border-radius: var(--radius-full);
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
 .scroll-cue {
     margin-top: 36px;
     display: inline-flex;
@@ -687,7 +737,8 @@ strong { font-weight: 600; }
 /* Botões cheios (azul do sistema) */
 .btn-presentear.glass--tint,
 .btn-primary.glass--tint,
-.btn-clear-filter.glass--tint {
+.btn-clear-filter.glass--tint,
+.delivery-copy.glass--tint {
     --lg-tint: var(--accent);
     --lg-text: #fff;
 }
@@ -730,6 +781,8 @@ strong { font-weight: 600; }
     .welcome-card { padding: 20px; font-size: 15px; }
     .pix-button { min-width: 0; width: 100%; }
     .pix-container { width: 100%; max-width: 420px; }
+    .delivery-card { flex-direction: column; gap: 12px; max-width: 420px; text-align: center; }
+    .delivery-copy { width: 100%; }
 
     .filter-bar { top: 78px; flex-direction: column; align-items: stretch; gap: 0; border-radius: 26px; }
     .filter-options { width: 100%; }
