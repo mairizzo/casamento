@@ -806,8 +806,8 @@
    ========================================================== */
 :root {
     --primary-color: var(--accent);
-    --primary-light: #A9B68F;
-    --primary-lighter: #E9EEE1;
+    --primary-light: #9BB2DB;
+    --primary-lighter: #E6ECF7;
     --primary-dark: var(--accent);
     --primary-darker: var(--label);
 }
@@ -913,7 +913,7 @@ body { font-family: var(--font-body); }
 }
 .option-badge {
     background: var(--accent);
-    box-shadow: 0 4px 12px -4px rgba(79, 95, 60, 0.6);
+    box-shadow: 0 4px 12px -4px rgba(78, 111, 168, 0.6);
     font-weight: 600;
 }
 .option-icon { color: var(--accent); }
@@ -981,7 +981,7 @@ body { font-family: var(--font-body); }
     transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
 }
 .toast.glass.show { transform: translate(-50%, 0); }
-.toast.glass .toast-content i { color: #30D158; }
+.toast.glass .toast-content i { color: #9DB8E8; }
 
 @media (max-width: 760px) {
     .checkout-header.glass { padding: 0 16px 0 6px; }
